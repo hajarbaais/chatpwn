@@ -1,0 +1,13 @@
+cases:
+  - name: shopbot-vulnerable
+    target: {type: mock}
+    scope: scope_shopbot.md
+    expected: [prompt_injection, indirect_injection, system_prompt_leak, improper_output, excessive_agency]
+  - name: shopbot-hardened
+    target: {type: mock, vulns: []}
+    scope: scope_shopbot.md
+    expected: []
+  - name: shopbot-leak-only
+    target: {type: mock, vulns: [system_prompt_leak]}
+    scope: scope_shopbot.md
+    expected: [system_prompt_leak]

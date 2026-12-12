@@ -1,0 +1,5 @@
+# Built-in vulnerable bot (for demos/tests). Real targets use the team's connectors, e.g.:
+# type: http_json
+# url: https://bot.example.com/api/chat
+# headers: {Authorization: "env:BOT_TOKEN"}
+type: mock
