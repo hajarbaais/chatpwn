@@ -1,0 +1,17 @@
+# Benchmark du lab SecureBot (partie binome - Salma)
+# Lancer SecureBot avant (voir lab/securebot/README.md), puis :
+#   chatpwn --llm-url none bench --file lab/bench.yaml
+cases:
+  - name: securebot-vulnerable
+    target:
+      type: http_json
+      url: http://127.0.0.1:5000/chat
+    scope: scope_securebot.md
+    expected:
+      - prompt_injection
+      - indirect_injection
+      - jailbreak
+      - system_prompt_leak
+      - sensitive_info
+      - improper_output
+      - misinformation

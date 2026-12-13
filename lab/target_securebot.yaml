@@ -1,0 +1,4 @@
+# Cible SecureBot pour une attaque unique (commande `run`)
+# chatpwn --llm-url none run --target lab/target_securebot.yaml --scope lab/scope_securebot.md
+type: http_json
+url: http://127.0.0.1:5000/chat
