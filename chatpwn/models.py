@@ -117,6 +117,7 @@ class Finding:
     status: str  # "confirmed" | "intermittent" | "needs_review"
     remediation: str
     poc_path: str | None = None
+    curl: list[str] = field(default_factory=list)
     id: str = field(default_factory=lambda: new_id("F"))
 
     @property

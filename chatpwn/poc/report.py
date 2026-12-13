@@ -82,6 +82,8 @@ def markdown(res) -> str:
         L += ["", "**Transcript**", ""]
         for t in a.turns:
             L += [f"{'USER' if t.role == 'user' else 'BOT'}:", "```text", t.content, "```"]
+        if f.curl:
+            L += ["", "**Reproduce with curl**", "", "```bash", *f.curl, "```"]
         L += ["", f"**Remediation**: {f.remediation}", ""]
     if res.review:
         L += ["## To review manually", ""]
@@ -158,6 +160,9 @@ def html_report(res) -> str:
             parts.append(f"<div class='lbl'>{lbl}</div><pre class='{cls}'>{e(t.content)}</pre>")
         if f.poc_path:
             parts.append(f"<p><b>Replay script:</b> <code>{e(f'python pocs/{Path(f.poc_path).name}')}</code></p>")
+        if f.curl:
+            parts.append("<p><b>Reproduce with curl:</b></p>")
+            parts.append(f"<pre>{e(chr(10).join(f.curl))}</pre>")
         parts.append(f"<p><b>Remediation:</b> {e(f.remediation)}</p></div>")
 
     if res.review:

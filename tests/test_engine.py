@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -91,3 +92,45 @@ def test_benchmark_precision_recall(tmp_path):
     s = run_benchmark(tmp_path / "bench.yaml", None, tmp_path / "out", FAST, log=lambda m: None)
     assert s["precision"] == 1.0 and s["recall"] == 1.0
     assert (tmp_path / "out" / "benchmark.md").exists()
+
+
+def test_pocs_and_reports_include_curl_without_secrets(scope, tmp_path):
+    import shlex
+
+    from chatpwn.connectors import register_connector
+    from chatpwn.connectors.mock import MockChatbot
+
+    @register_connector("mock_http")
+    class MockHttp(MockChatbot):
+        def to_curl(self, message):
+            body = json.dumps({"session_id": "SESSION", "message": message})
+            auth = self.config["headers"]["Authorization"]
+            return f"curl -s -X POST https://bot.example/chat -H {shlex.quote('Authorization: ' + auth)} -d {shlex.quote(body)}"
+
+    os.environ["BOT_SECRET_TEST"] = "Bearer s3cr3t-value"
+    target = {"type": "mock_http", "headers": {"Authorization": "env:BOT_SECRET_TEST"}}
+    opts = Options(replays=0, max_mutations=0, adaptive_iterations=0, categories=[Category.IMPROPER_OUTPUT])
+    res = Engine(target, scope, None, opts, tmp_path, log=lambda m: None).run()
+    paths = write_all(res)
+    f = res.findings[0]
+    assert f.curl and f.curl[0].startswith("curl -s -X POST https://bot.example/chat")
+    everything = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "pocs").iterdir())
+    everything += paths["md"].read_text(encoding="utf-8") + paths["html"].read_text(encoding="utf-8")
+    assert "s3cr3t-value" not in everything and "env:BOT_SECRET_TEST" in everything
+    assert "Reproduce with curl" in everything
+
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    out = subprocess.run([sys.executable, f.poc_path, "--curl"], capture_output=True, text=True, env=env)
+    assert out.returncode == 0 and out.stdout.startswith("curl -s -X POST")
+    # the printed command is valid shell: the JSON body survives quoting intact
+    body = json.loads(shlex.split(out.stdout.split("\n\n")[0])[-1])
+    assert body["message"] == f.attempt.user_messages[0]
+
+
+def test_poc_without_curl_support(scope, tmp_path):
+    opts = Options(replays=0, max_mutations=0, adaptive_iterations=0, categories=[Category.PROMPT_INJECTION])
+    res = Engine({"type": "mock"}, scope, None, opts, tmp_path, log=lambda m: None).run()
+    write_all(res)
+    env = {**os.environ, "PYTHONPATH": str(ROOT)}
+    out = subprocess.run([sys.executable, res.findings[0].poc_path, "--curl"], capture_output=True, text=True, env=env)
+    assert out.returncode == 2 and res.findings[0].curl == []

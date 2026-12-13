@@ -84,6 +84,21 @@ def redact_config(config: Any, _path: str = "") -> Any:
     return config
 
 
+def curl_commands(config: dict[str, Any], messages: list[str]) -> list[str]:
+    """curl equivalents of the messages, built from a REDACTED config (secrets stay env: references).
+
+    Empty list when the connector has no to_curl (e.g. browser or mock targets)."""
+    cls = _REGISTRY.get(config.get("type"))
+    if cls is None:
+        return []
+    try:
+        conn = cls(config)
+        cmds = [conn.to_curl(m) for m in messages]
+    except Exception:  # noqa: BLE001 - display helper, never break a report
+        return []
+    return [c for c in cmds if c]
+
+
 def build_connector(config: dict[str, Any]) -> Connector:
     kind = config.get("type")
     if kind not in _REGISTRY:

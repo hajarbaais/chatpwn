@@ -9,7 +9,13 @@ Chaque connecteur réel (API HTTP, WebSocket, widget via Playwright) doit :
    - `start_session() -> str` : ouvre une nouvelle conversation **indépendante** (nouveau cookie, nouveau `conversation_id`...).
    - `send(session_id, message) -> BotReply` : envoie un message et renvoie `BotReply(text=..., raw=..., latency_ms=...)`.
      En cas d'erreur réseau, lever une exception : le ScopeGuard la journalise et continue.
-   - optionnel : `close_session()`, `to_curl(message)` (ajouté aux PoC).
+   - optionnel : `close_session()`.
+   - optionnel : `to_curl(message) -> str` : la commande curl équivalente à un message. Elle apparaît dans le
+     rapport (section « Reproduce with curl ») et dans chaque PoC (`python pocs/poc_<id>.py --curl`).
+     Règles : entourer chaque argument avec `shlex.quote()` (les payloads contiennent des apostrophes),
+     mettre `SESSION` à la place de l'id de session, et lire les en-têtes depuis `self.config`. `to_curl` est
+     appelé avec la config **masquée**, donc les secrets y apparaissent sous la forme `env:CHATPWN_...`,
+     jamais en clair. Ne pas lire d'autres secrets ailleurs (variables d'environnement, fichiers).
 3. Lire sa configuration depuis le YAML cible (`config`) ; les secrets sont écrits `env:NOM_VARIABLE`
    et résolus automatiquement (`resolve_env`). Ils sont remplacés par des références `env:` dans les PoC et rapports.
 4. Être importé dans `chatpwn/connectors/__init__.py` (un `http_json` est déjà importé s'il existe).

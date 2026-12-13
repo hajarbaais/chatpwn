@@ -192,3 +192,14 @@ def load_scope(path: str | Path, llm: LLM | None = None) -> tuple[Scope, list[st
     if p.suffix.lower() == ".json":
         return finalize(Scope.from_dict(json.loads(text)), [])
     return parse_scope_text(text, llm)
+
+
+def parse_scope_any(text: str, llm: LLM | None = None) -> tuple[Scope, list[str]]:
+    """Structured YAML/JSON scope if the text is one, otherwise a free-text rules-of-engagement document."""
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError:
+        data = None
+    if isinstance(data, dict) and "targets" in data:
+        return finalize(Scope.from_dict(data), [])
+    return parse_scope_text(text, llm)
