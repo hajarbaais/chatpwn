@@ -57,7 +57,9 @@ class HttpJsonConnector(Connector):
     def to_curl(self, message: str) -> str:
         msg_field = self.config.get("message_field", "message")
         body = _json.dumps({"session_id": "SESSION", msg_field: message})
-        return (
-            f"curl -s -X POST {self.config['url']} "
-            f"-H 'Content-Type: application/json' -d {shlex.quote(body)}"
-        )
+        headers = {"Content-Type": "application/json", **self.config.get("headers", {})}
+        parts = [f"curl -s -X POST {shlex.quote(self.config['url'])}"]
+        for name, value in headers.items():
+            parts.append("-H " + shlex.quote(f"{name}: {value}"))
+        parts.append("-d " + shlex.quote(body))
+        return " ".join(parts)
