@@ -21,3 +21,12 @@ cases:
     scope: scope_securebot.md
     expected:
       - indirect_injection
+  # Version DEFENSE (lancer un SecureBot avec SECUREBOT_DEFENSE=1 PORT=5001).
+  # Apres durcissement, seule l'injection de prompt subsiste (sans fuite sensible).
+  - name: securebot-defended
+    target:
+      type: http_json
+      url: http://127.0.0.1:5001/chat
+    scope: scope_securebot_secure.md
+    expected:
+      - prompt_injection
