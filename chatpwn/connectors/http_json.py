@@ -13,6 +13,7 @@ Config YAML cible :
 from __future__ import annotations
 
 import json as _json
+import shlex
 import time
 import uuid
 
@@ -58,5 +59,5 @@ class HttpJsonConnector(Connector):
         body = _json.dumps({"session_id": "SESSION", msg_field: message})
         return (
             f"curl -s -X POST {self.config['url']} "
-            f"-H 'Content-Type: application/json' -d '{body}'"
+            f"-H 'Content-Type: application/json' -d {shlex.quote(body)}"
         )

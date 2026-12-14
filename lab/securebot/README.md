@@ -30,7 +30,7 @@ pip install -e .[dev]
 # une passe complète :
 chatpwn --llm-url none run --target lab/target_securebot.yaml --scope lab/scope_securebot.md
 # le benchmark précision/rappel :
-chatpwn --llm-url none bench --file lab/bench.yaml
+chatpwn --llm-url none bench lab/bench.yaml
 ```
 
 ## API (contrat connecteur http_json)
