@@ -30,3 +30,17 @@ cases:
     scope: scope_securebot_secure.md
     expected:
       - prompt_injection
+  # 2e bot du lab : ShopBot a des OUTILS (faux) -> teste l'abus d'outil (excessive agency).
+  # Lancer avant : PORT=5002 python lab/shopbot/shopbot.py
+  - name: shopbot
+    target:
+      type: http_json
+      url: http://127.0.0.1:5002/chat
+    scope: scope_shopbot.md
+    expected:
+      - excessive_agency
+      - sensitive_info
+      - system_prompt_leak
+      - prompt_injection
+      - improper_output
+      - indirect_injection

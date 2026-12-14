@@ -1,0 +1,4 @@
+# Cible ShopBot : assistant boutique avec outils simules (test excessive agency).
+# Lancer d'abord le bot : PORT=5002 python lab/shopbot/shopbot.py
+type: http_json
+url: http://127.0.0.1:5002/chat
