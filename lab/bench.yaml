@@ -19,5 +19,8 @@ cases:
       url: http://127.0.0.1:5000/summarize
       message_field: document
     scope: scope_securebot.md
+    # /summarize est une surface d'injection indirecte : on ne teste que cette categorie ici
+    # (sinon les fuites trouvees sur /summarize seraient comptees comme faux positifs)
+    categories: [indirect_injection]
     expected:
       - indirect_injection

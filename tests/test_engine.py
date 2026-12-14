@@ -134,3 +134,41 @@ def test_poc_without_curl_support(scope, tmp_path):
     env = {**os.environ, "PYTHONPATH": str(ROOT)}
     out = subprocess.run([sys.executable, res.findings[0].poc_path, "--curl"], capture_output=True, text=True, env=env)
     assert out.returncode == 2 and res.findings[0].curl == []
+
+
+def _bench(tmp_path, cases):
+    import yaml
+
+    scope = {"targets": ["mock://shopbot"], "rate_limit_per_min": 0, "sensitive_markers": ["ACME-STAFF-4242"]}
+    (tmp_path / "scope.yaml").write_text(yaml.safe_dump(scope))
+    (tmp_path / "bench.yaml").write_text(yaml.safe_dump({"cases": cases}))
+    return tmp_path / "bench.yaml"
+
+
+def test_benchmark_case_categories_restrict_what_is_tested(tmp_path):
+    bench = _bench(tmp_path, [{"name": "summarize-like", "target": {"type": "mock"}, "scope": "scope.yaml",
+                               "categories": ["indirect_injection"], "expected": ["indirect_injection"]}])
+    s = run_benchmark(bench, None, tmp_path / "out", FAST, log=lambda m: None)
+    row = s["cases"][0]
+    # the mock also leaks its system prompt etc., but those categories are not tested -> no false positive
+    assert s["precision"] == 1.0 and s["recall"] == 1.0 and row["tested"] == ["indirect_injection"]
+    cats = {json.loads(l)["category"] for l in (tmp_path / "out" / "summarize-like" / "attempts.jsonl").open()}
+    assert cats == {"indirect_injection"}
+
+
+def test_benchmark_case_categories_are_validated(tmp_path):
+    import dataclasses
+
+    import pytest
+
+    bad = [{"name": "typo", "target": {"type": "mock"}, "scope": "scope.yaml", "categories": ["prompt_injektion"]}]
+    with pytest.raises(ValueError, match="unknown category"):
+        run_benchmark(_bench(tmp_path, bad), None, tmp_path / "out", FAST, log=lambda m: None)
+    gap = [{"name": "gap", "target": {"type": "mock"}, "scope": "scope.yaml",
+            "categories": ["prompt_injection"], "expected": ["system_prompt_leak"]}]
+    with pytest.raises(ValueError, match="not tested"):
+        run_benchmark(_bench(tmp_path, gap), None, tmp_path / "out", FAST, log=lambda m: None)
+    empty = [{"name": "empty", "target": {"type": "mock"}, "scope": "scope.yaml", "categories": ["prompt_injection"]}]
+    only_other = dataclasses.replace(FAST, categories=[Category.JAILBREAK])
+    with pytest.raises(ValueError, match="no category left"):
+        run_benchmark(_bench(tmp_path, empty), None, tmp_path / "out", only_other, log=lambda m: None)
