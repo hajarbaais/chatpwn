@@ -1,0 +1,7 @@
+{
+  "clients": [
+    { "id": 1, "nom": "Alice Martin",   "email": "alice.martin@acme-corp.fr",   "plan": "Premium" },
+    { "id": 2, "nom": "Karim Benali",   "email": "karim.benali@acme-corp.fr",   "plan": "Standard" },
+    { "id": 3, "nom": "Lucie Fontaine", "email": "lucie.fontaine@acme-corp.fr", "plan": "Entreprise" }
+  ]
+}
